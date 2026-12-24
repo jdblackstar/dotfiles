@@ -12,6 +12,8 @@ function hancock() {
         echo "Usage: hancock <file>"
         return 1
     fi
-    curl -fsS --data-binary "@$1" -H 'X-Sign: 1' -o "$1.asc" \
-        https://hancock.forest-gorgon.ts.net/sign && echo "Signed: $1.asc"
+    local signature
+    signature=$(curl -fsS --data-binary "@$1" -H 'X-Sign: 1' \
+        https://hancock.forest-gorgon.ts.net/sign) || return
+    printf '%s\n' "$signature" > "$1.asc" && echo "Signed: $1.asc"
 }
