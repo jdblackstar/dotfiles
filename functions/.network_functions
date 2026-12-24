@@ -4,3 +4,14 @@ function get_ports() {
     local connection_type=$(echo ${1:-LISTEN} | tr '[:lower:]' '[:upper:]')
     sudo lsof -i -n -P | grep $connection_type
 }
+
+# Sign a file with my PGP key, saving the signature as <file>.asc.
+# Only works on devices my tailnet lets reach the service (jdblackstar/tailnet-signing).
+function hancock() {
+    if [ ! -f "$1" ]; then
+        echo "Usage: hancock <file>"
+        return 1
+    fi
+    curl -fsS --data-binary "@$1" -H 'X-Sign: 1' -o "$1.asc" \
+        https://hancock.forest-gorgon.ts.net/sign && echo "Signed: $1.asc"
+}
